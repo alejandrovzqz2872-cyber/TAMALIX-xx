@@ -1,0 +1,24 @@
+
+{
+  "name": "Tamalix",
+  "short_name": "Tamalix",
+  "description": "Sistema de administración y ventas de tamales",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf7ff",
+  "theme_color": "#1455c0",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
