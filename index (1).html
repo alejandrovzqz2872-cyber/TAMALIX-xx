@@ -1,0 +1,875 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamalix</title>
+<meta name="theme-color" content="#1455c0">
+<link rel="manifest" href="./manifest.json">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Dancing+Script:wght@600;700&display=swap');
+
+:root {
+ --azul:#1455c0;
+ --cielo:#83d5ff;
+ --fondo:#edf7ff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--fondo);
+ color:#263c59;
+ font-family:Poppins,Arial,sans-serif;
+}
+header{
+ background:linear-gradient(120deg,var(--cielo),var(--azul));
+ color:white;
+ text-align:center;
+ padding:22px 10px;
+}
+header h1{
+ font-family:'Dancing Script',cursive;
+ font-size:48px;
+ margin:0;
+}
+nav{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:7px;
+ background:white;
+ padding:12px;
+ position:sticky;
+ top:0;
+ z-index:2;
+ box-shadow:0 3px 8px #0001;
+}
+button{
+ background:var(--azul);
+ color:white;
+ border:0;
+ padding:11px 15px;
+ border-radius:9px;
+ cursor:pointer;
+ font-family:inherit;
+ font-weight:600;
+}
+nav button{background:var(--cielo);color:#103b83}
+nav button.activo{background:var(--azul);color:white}
+button:active{transform:scale(.97)}
+main{max-width:1100px;margin:20px auto;padding:0 12px}
+.seccion{display:none}
+.seccion.activa{display:block}
+h2{
+ color:#1455c0;
+ font-family:'Dancing Script',cursive;
+ font-size:34px;
+}
+.panel{
+ background:white;
+ padding:17px;
+ border-radius:13px;
+ margin-bottom:17px;
+ box-shadow:0 3px 12px #1455c015;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:12px;
+}
+input,select{
+ width:100%;
+ padding:11px;
+ margin:6px 0 13px;
+ border:1px solid #b9d9f3;
+ border-radius:8px;
+ font-family:inherit;
+}
+label{font-size:13px;font-weight:600;color:#1455c0}
+.card{
+ background:#e2f4ff;
+ border-left:5px solid #1455c0;
+ padding:18px;
+ border-radius:10px;
+}
+.card strong{font-size:24px;color:#1455c0}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:10px;border-bottom:1px solid #dceafa;text-align:left}
+th{background:#d9efff;color:#103b83}
+.pequeno{padding:6px 9px;font-size:12px;margin:2px}
+.rojo{background:#d84c5c}
+.gris{background:#71849b}
+.total{font-size:25px;color:#1455c0;font-weight:bold}
+footer{text-align:center;padding:20px;color:#66809d}
+
+/* ACCESO, RESPALDO Y SALIDA */
+[hidden]{display:none!important}
+#pantallaLogin{
+ min-height:100vh;display:flex;align-items:center;justify-content:center;
+ padding:22px;background:linear-gradient(135deg,#83d5ff,#1455c0);
+}
+.login-caja{
+ width:100%;max-width:420px;background:white;padding:28px 22px;
+ border-radius:18px;box-shadow:0 12px 35px #082c6333;text-align:center;
+}
+.login-caja h1{font-family:'Dancing Script',cursive;font-size:52px;color:#1455c0;margin:0}
+.login-caja p{color:#66809d}
+.login-caja label{display:block;text-align:left}
+.login-caja input{margin-bottom:12px}
+.login-caja button{width:100%;margin-top:5px}
+#mensajeLogin{min-height:22px;color:#c62838;font-size:13px;font-weight:600}
+.enlace-recuperar{
+ background:none;color:#1455c0;text-decoration:underline;padding:10px;
+}
+.acciones-sistema{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:12px}
+.acciones-sistema button{font-size:12px;padding:9px 11px}
+#modalSalida{
+ position:fixed;inset:0;background:#071b35aa;z-index:20;
+ display:flex;align-items:center;justify-content:center;padding:18px;
+}
+#modalSalida .caja-modal{
+ width:100%;max-width:390px;background:white;border-radius:16px;
+ padding:22px;box-shadow:0 12px 35px #0003;text-align:center;
+}
+#modalSalida h2{margin-top:0}
+#modalSalida button{width:100%;margin:5px 0}
+
+</style>
+</head>
+
+
+<body>
+<div id="pantallaLogin">
+ <div class="login-caja">
+  <h1>Tamalix</h1>
+  <p>Sistema de administración y ventas</p>
+  <h3>Inicio de sesión</h3>
+  <form id="formLogin">
+   <label for="usuarioLogin">Usuario</label>
+   <input id="usuarioLogin" type="text" autocomplete="username" placeholder="Ingresa tu usuario" required>
+   <label for="contrasenaLogin">Contraseña</label>
+   <input id="contrasenaLogin" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required>
+   <div id="mensajeLogin" role="alert"></div>
+   <button type="submit">Iniciar sesión</button>
+  </form>
+  <button type="button" class="enlace-recuperar" id="btnOlvide">¿Olvidaste tu contraseña?</button>
+ </div>
+</div>
+<div id="app" style="display:none">
+
+
+<header>
+<h1> Tamalix</h1>
+<p>Sistema de administración y ventas</p>
+<small>¡El sabor que nos distingue!</small>
+
+<div class="acciones-sistema">
+ <button type="button" id="btnRespaldo">Crear respaldo</button>
+ <button type="button" id="btnRestaurar">Restaurar respaldo</button>
+ <button type="button" id="btnSalirSistema" class="gris">Salir del sistema</button>
+ <input type="file" id="archivoRespaldo" accept=".json,application/json" hidden>
+</div>
+
+</header>
+
+<nav id="menu">
+<button class="activo" data-seccion="inicio">Inicio</button>
+<button data-seccion="productos">Productos</button>
+<button data-seccion="ventas">Ventas</button>
+<button data-seccion="pedidos">Pedidos</button>
+<button data-seccion="inventario">Inventario</button>
+<button data-seccion="reportes">Reportes</button>
+</nav>
+
+<main>
+
+<section id="inicio" class="seccion activa">
+<h2>Bienvenido a Tamalix</h2>
+<div class="grid">
+<div class="card">Productos registrados<br><strong id="numProductos">0</strong></div>
+<div class="card">Ventas realizadas<br><strong id="numVentas">0</strong></div>
+<div class="card">Ingresos acumulados<br><strong id="ingresos">$0</strong></div>
+<div class="card">Pedidos pendientes<br><strong id="numPedidos">0</strong></div>
+</div>
+<div class="panel">
+<h3>Últimas ventas</h3>
+<div class="tabla">
+<table>
+<thead><tr><th>Fecha</th><th>Cliente</th><th>Total</th></tr></thead>
+<tbody id="ultimasVentas"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="productos" class="seccion">
+<h2>Registro de productos</h2>
+<div class="panel">
+<h3>Agregar producto</h3>
+<input type="hidden" id="editId">
+<div class="grid">
+<div><label>Nombre</label><input id="nombre" placeholder="Ej. Tamal de mole"></div>
+<div><label>Categoría</label>
+<select id="categoria">
+<option>Tamal</option><option>Torta</option><option>Bebida</option><option>Otro</option>
+</select></div>
+<div><label>Sabor o descripción</label><input id="sabor" placeholder="Ej. Verde"></div>
+<div><label>Precio menudeo</label><input id="precio" type="number" min="0" step=".01"></div>
+<div><label>Precio mayoreo</label><input id="mayoreo" type="number" min="0" step=".01"></div>
+<div><label>Existencias</label><input id="stock" type="number" min="0" step="1"></div>
+</div>
+<button id="guardarProducto">Guardar producto</button>
+<button class="gris" id="limpiarProducto">Limpiar</button>
+</div>
+<div class="panel">
+<h3>Productos registrados</h3>
+<div class="tabla">
+<table>
+<thead><tr><th>Producto</th><th>Categoría</th><th>Menudeo</th><th>Mayoreo</th><th>Stock</th><th>Acciones</th></tr></thead>
+<tbody id="tablaProductos"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="ventas" class="seccion">
+<h2>Realizar una venta</h2>
+<div class="panel">
+<div class="grid">
+<div><label>Nombre del cliente</label><input id="cliente" placeholder="Público general"></div>
+<div><label>Tipo de venta</label>
+<select id="tipoVenta"><option value="menudeo">Menudeo</option><option value="mayoreo">Mayoreo</option></select></div>
+<div><label>Método de pago</label>
+<select id="metodo"><option>Efectivo</option><option>Transferencia</option></select></div>
+</div>
+<hr>
+<h3>Agregar productos</h3>
+<div class="grid">
+<div><label>Producto</label><select id="productoElegido"></select></div>
+<div><label>Cantidad</label><input id="cantidad" type="number" min="1" value="1"></div>
+</div>
+<button id="agregar">+ Agregar producto</button>
+</div>
+<div class="panel">
+<h3>Carrito de compra</h3>
+<div class="tabla">
+<table>
+<thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th>Acción</th></tr></thead>
+<tbody id="tablaCarrito"></tbody>
+</table>
+</div>
+<div class="grid">
+<div><label>Descuento (%)</label><input id="descuento" type="number" min="0" max="100" value="0"></div>
+<div><label>Total</label><div class="total" id="total">$0.00</div></div>
+</div>
+<button id="confirmarVenta">Confirmar venta</button>
+<button class="gris" id="cancelarVenta">Vaciar carrito</button>
+</div>
+<div class="panel">
+<h3>Historial de ventas</h3>
+<div class="tabla">
+<table>
+<thead><tr><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Pago</th><th>Total</th></tr></thead>
+<tbody id="historial"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="pedidos" class="seccion">
+<h2>Pedidos anticipados</h2>
+<div class="panel">
+<div class="grid">
+<div><label>Cliente</label><input id="pCliente"></div>
+<div><label>Teléfono</label><input id="pTelefono"></div>
+<div><label>Fecha de entrega</label><input id="pFecha" type="date"></div>
+<div><label>Descripción del pedido</label><input id="pDetalle" placeholder="Productos y cantidades"></div>
+<div><label>Anticipo</label><input id="pAnticipo" type="number" min="0" value="0"></div>
+<div><label>Total acordado</label><input id="pTotal" type="number" min="0" value="0"></div>
+</div>
+<button id="guardarPedido">Guardar pedido</button>
+</div>
+<div class="panel">
+<h3>Lista de pedidos</h3>
+<div class="tabla">
+<table>
+<thead><tr><th>Cliente</th><th>Fecha</th><th>Pedido</th><th>Restante</th><th>Estado</th><th>Acciones</th></tr></thead>
+<tbody id="tablaPedidos"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="inventario" class="seccion">
+<h2>Control de inventario</h2>
+<div class="panel">
+<div class="tabla">
+<table>
+<thead><tr><th>Producto</th><th>Categoría</th><th>Existencias</th><th>Estado</th></tr></thead>
+<tbody id="tablaInventario"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="reportes" class="seccion">
+<h2>Reportes de ventas</h2>
+<div class="grid">
+<div class="card">Ingresos de hoy<br><strong id="dia">$0</strong></div>
+<div class="card">Ingresos de esta semana<br><strong id="semana">$0</strong></div>
+<div class="card">Ingresos de este mes<br><strong id="mes">$0</strong></div>
+</div>
+<div class="panel">
+<h3>Resumen general</h3>
+<p id="resumen"></p>
+</div>
+</section>
+
+</main>
+
+<footer>Tamalix © 2026 | Sistema de información</footer>
+
+</div><!-- Fin de la aplicación Tamalix -->
+<div id="modalSalida" hidden>
+ <div class="caja-modal">
+  <h2>¿Deseas salir?</h2>
+  <p>¿Qué quieres hacer antes de cerrar tu sesión?</p>
+  <button type="button" id="btnGuardarSalir">Guardar datos y salir</button>
+  <button type="button" id="btnSalirSinGuardar" class="rojo">Salir sin guardar</button>
+  <button type="button" id="btnCancelarSalida" class="gris">Cancelar</button>
+ </div>
+</div>
+
+
+<script>
+'use strict';
+
+// DATOS Y ALMACENAMIENTO
+const leer = (clave, defecto) => {
+ try {
+  const valor=localStorage.getItem(clave);
+  return valor ? JSON.parse(valor) : defecto;
+ } catch(e) { return defecto; }
+};
+
+let productos=leer('tamalix_productos',[]);
+let ventas=leer('tamalix_ventas',[]);
+let pedidos=leer('tamalix_pedidos',[]);
+let carrito=[];
+
+const $ = id => document.getElementById(id);
+
+function guardarDatos(){
+ try{
+  localStorage.setItem('tamalix_productos',JSON.stringify(productos));
+  localStorage.setItem('tamalix_ventas',JSON.stringify(ventas));
+  localStorage.setItem('tamalix_pedidos',JSON.stringify(pedidos));
+ }catch(e){alert('No se pudieron guardar los datos en el navegador.');}
+}
+
+function dinero(n){
+ return Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
+}
+
+function seguro(valor){
+ return String(valor).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function fechaBonita(f){
+ return new Date(f).toLocaleDateString('es-MX');
+}
+
+// NAVEGACIÓN
+$('menu').addEventListener('click',function(e){
+ const boton=e.target.closest('button[data-seccion]');
+ if(!boton)return;
+ document.querySelectorAll('.seccion').forEach(s=>s.classList.remove('activa'));
+ $(boton.dataset.seccion).classList.add('activa');
+ document.querySelectorAll('#menu button').forEach(b=>b.classList.remove('activo'));
+ boton.classList.add('activo');
+ actualizarTodo();
+});
+
+// PRODUCTOS
+function limpiarFormulario(){
+ ['editId','nombre','sabor','precio','mayoreo','stock'].forEach(id=>$(id).value='');
+ $('categoria').value='Tamal';
+}
+
+$('limpiarProducto').addEventListener('click',limpiarFormulario);
+
+$('guardarProducto').addEventListener('click',()=>{
+ const id=$('editId').value;
+ const nombre=$('nombre').value.trim();
+ const precio=Number($('precio').value);
+ const mayoreo=Number($('mayoreo').value);
+ const stock=Number($('stock').value);
+
+ if(!nombre || $('precio').value==='' || $('mayoreo').value==='' ||
+ $('stock').value==='' || !Number.isFinite(precio) ||
+ !Number.isFinite(mayoreo) || !Number.isInteger(stock) ||
+ precio<0 || mayoreo<0 || stock<0){
+  alert('Completa todos los campos correctamente.');
+  return;
+ }
+
+ const p={
+  id:id || String(Date.now()),
+  nombre,
+  categoria:$('categoria').value,
+  sabor:$('sabor').value.trim(),
+  precio,mayoreo,stock
+ };
+
+ if(id){
+  const i=productos.findIndex(x=>String(x.id)===id);
+  if(i!==-1)productos[i]=p;
+ }else productos.push(p);
+
+ guardarDatos();
+ limpiarFormulario();
+ actualizarTodo();
+ alert('Producto guardado correctamente.');
+});
+
+$('tablaProductos').addEventListener('click',e=>{
+ const boton=e.target.closest('button[data-accion]');
+ if(!boton)return;
+ const id=boton.dataset.id;
+ const p=productos.find(x=>String(x.id)===id);
+ if(!p)return;
+
+ if(boton.dataset.accion==='editar'){
+  $('editId').value=p.id;
+  $('nombre').value=p.nombre;
+  $('categoria').value=p.categoria;
+  $('sabor').value=p.sabor;
+  $('precio').value=p.precio;
+  $('mayoreo').value=p.mayoreo;
+  $('stock').value=p.stock;
+  window.scrollTo(0,0);
+ }
+ if(boton.dataset.accion==='eliminar'){
+  if(carrito.some(x=>String(x.id)===id)){
+   alert('Primero quita el producto del carrito.');
+   return;
+  }
+  if(confirm('¿Eliminar este producto?')){
+   productos=productos.filter(x=>String(x.id)!==id);
+   guardarDatos();
+   actualizarTodo();
+  }
+ }
+});
+
+// CARRITO
+function precioDe(p){
+ return $('tipoVenta').value==='mayoreo'?p.mayoreo:p.precio;
+}
+
+function totalCarrito(){
+ const subtotal=carrito.reduce((s,x)=>s+x.precio*x.cantidad,0);
+ const descuento=Math.min(100,Math.max(0,Number($('descuento').value)||0));
+ return subtotal*(1-descuento/100);
+}
+
+function dibujarCarrito(){
+ $('tablaCarrito').innerHTML=carrito.map((x,i)=>`
+ <tr>
+ <td>${seguro(x.nombre)}</td>
+ <td>${dinero(x.precio)}</td>
+ <td>${x.cantidad}</td>
+ <td>${dinero(x.precio*x.cantidad)}</td>
+ <td><button class="rojo pequeno" data-quitar="${i}">Quitar</button></td>
+ </tr>`).join('') || '<tr><td colspan="5">No hay productos agregados.</td></tr>';
+ $('total').textContent=dinero(totalCarrito());
+}
+
+$('agregar').addEventListener('click',()=>{
+ const id=$('productoElegido').value;
+ const cantidad=Number($('cantidad').value);
+ const p=productos.find(x=>String(x.id)===id);
+
+ if(!p){alert('Primero registra un producto.');return;}
+ if(!Number.isInteger(cantidad)||cantidad<1){alert('Cantidad no válida.');return;}
+
+ const existente=carrito.find(x=>String(x.id)===id);
+ const nueva=cantidad+(existente?existente.cantidad:0);
+
+ if(nueva>p.stock){alert('Existencias disponibles: '+p.stock);return;}
+
+ if(existente){
+  existente.cantidad=nueva;
+  existente.precio=precioDe(p);
+ }else{
+  carrito.push({id:p.id,nombre:p.nombre,cantidad,precio:precioDe(p)});
+ }
+ $('cantidad').value=1;
+ dibujarCarrito();
+});
+
+$('tablaCarrito').addEventListener('click',e=>{
+ const b=e.target.closest('[data-quitar]');
+ if(!b)return;
+ carrito.splice(Number(b.dataset.quitar),1);
+ dibujarCarrito();
+});
+
+$('tipoVenta').addEventListener('change',()=>{
+ carrito.forEach(x=>{
+  const p=productos.find(y=>String(y.id)===String(x.id));
+  if(p)x.precio=precioDe(p);
+ });
+ dibujarCarrito();
+});
+
+$('descuento').addEventListener('input',dibujarCarrito);
+
+$('cancelarVenta').addEventListener('click',()=>{
+ carrito=[];
+ $('descuento').value=0;
+ dibujarCarrito();
+});
+
+$('confirmarVenta').addEventListener('click',()=>{
+ if(!carrito.length){alert('Agrega productos a la venta.');return;}
+
+ for(const x of carrito){
+  const p=productos.find(y=>String(y.id)===String(x.id));
+  if(!p||x.cantidad>p.stock){
+   alert('No hay suficientes existencias.');
+   return;
+  }
+ }
+
+ const venta={
+  fecha:new Date().toISOString(),
+  cliente:$('cliente').value.trim()||'Público general',
+  pago:$('metodo').value,
+  productos:carrito.map(x=>({
+   nombre:x.nombre,cantidad:x.cantidad,precio:x.precio
+  })),
+  total:totalCarrito()
+ };
+
+ carrito.forEach(x=>{
+  const p=productos.find(y=>String(y.id)===String(x.id));
+  p.stock-=x.cantidad;
+ });
+
+ ventas.push(venta);
+ guardarDatos();
+ carrito=[];
+ $('cliente').value='';
+ $('descuento').value=0;
+ dibujarCarrito();
+ actualizarTodo();
+ alert('¡Venta registrada! Total: '+dinero(venta.total));
+});
+
+// PEDIDOS
+$('guardarPedido').addEventListener('click',()=>{
+ const cliente=$('pCliente').value.trim();
+ const fecha=$('pFecha').value;
+ const detalle=$('pDetalle').value.trim();
+ const anticipo=Number($('pAnticipo').value);
+ const total=Number($('pTotal').value);
+
+ if(!cliente||!fecha||!detalle||$('pAnticipo').value===''||
+ $('pTotal').value===''||anticipo<0||total<0||anticipo>total){
+  alert('Revisa los datos del pedido.');
+  return;
+ }
+
+ pedidos.push({
+  id:String(Date.now()),
+  cliente,
+  telefono:$('pTelefono').value.trim(),
+  fecha,detalle,anticipo,total,
+  estado:'Pendiente'
+ });
+
+ guardarDatos();
+ ['pCliente','pTelefono','pFecha','pDetalle'].forEach(id=>$(id).value='');
+ $('pAnticipo').value=0;
+ $('pTotal').value=0;
+ actualizarTodo();
+ alert('Pedido registrado correctamente.');
+});
+
+$('tablaPedidos').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-accion]');
+ if(!b)return;
+ const id=b.dataset.id;
+ const p=pedidos.find(x=>String(x.id)===id);
+ if(!p)return;
+
+ if(b.dataset.accion==='estado'){
+  p.estado=p.estado==='Pendiente'?'Entregado':'Pendiente';
+ }else if(b.dataset.accion==='eliminar'){
+  if(!confirm('¿Eliminar pedido?'))return;
+  pedidos=pedidos.filter(x=>String(x.id)!==id);
+ }
+ guardarDatos();
+ actualizarTodo();
+});
+
+// REPORTES
+function actualizarReportes(){
+ const ahora=new Date();
+ const inicio=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+ const diaSemana=(ahora.getDay()+6)%7;
+ const lunes=new Date(inicio);
+ lunes.setDate(inicio.getDate()-diaSemana);
+ const inicioMes=new Date(ahora.getFullYear(),ahora.getMonth(),1);
+
+ let dia=0,semana=0,mes=0;
+ ventas.forEach(v=>{
+  const f=new Date(v.fecha);
+  if(f>=inicio&&f<=ahora)dia+=v.total;
+  if(f>=lunes&&f<=ahora)semana+=v.total;
+  if(f>=inicioMes&&f<=ahora)mes+=v.total;
+ });
+
+ $('dia').textContent=dinero(dia);
+ $('semana').textContent=dinero(semana);
+ $('mes').textContent=dinero(mes);
+ $('resumen').textContent=
+ `Se han realizado ${ventas.length} ventas. Ingresos acumulados: ${dinero(ventas.reduce((s,v)=>s+v.total,0))}.`;
+}
+
+// ACTUALIZACIÓN GENERAL
+function actualizarTodo(){
+ $('numProductos').textContent=productos.length;
+ $('numVentas').textContent=ventas.length;
+ $('ingresos').textContent=dinero(ventas.reduce((s,v)=>s+v.total,0));
+ $('numPedidos').textContent=pedidos.filter(p=>p.estado==='Pendiente').length;
+
+ $('tablaProductos').innerHTML=productos.map(p=>`
+ <tr>
+ <td>${seguro(p.nombre)}<br><small>${seguro(p.sabor)}</small></td>
+ <td>${seguro(p.categoria)}</td>
+ <td>${dinero(p.precio)}</td>
+ <td>${dinero(p.mayoreo)}</td>
+ <td>${p.stock}</td>
+ <td>
+ <button class="pequeno" data-accion="editar" data-id="${seguro(p.id)}">Editar</button>
+ <button class="rojo pequeno" data-accion="eliminar" data-id="${seguro(p.id)}">Eliminar</button>
+ </td></tr>`).join('')||'<tr><td colspan="6">No hay productos registrados.</td></tr>';
+
+ const seleccionado=$('productoElegido').value;
+ $('productoElegido').innerHTML=productos.map(p=>
+ `<option value="${seguro(p.id)}">${seguro(p.nombre)} (Stock: ${p.stock})</option>`
+ ).join('');
+ if(productos.some(p=>String(p.id)===seleccionado)){
+  $('productoElegido').value=seleccionado;
+ }
+
+ $('tablaInventario').innerHTML=productos.map(p=>`
+ <tr>
+ <td>${seguro(p.nombre)}</td>
+ <td>${seguro(p.categoria)}</td>
+ <td>${p.stock}</td>
+ <td>${p.stock===0?'Agotado':p.stock<=5?'Pocas existencias':'Disponible'}</td>
+ </tr>`).join('')||'<tr><td colspan="4">Sin productos.</td></tr>';
+
+ $('tablaPedidos').innerHTML=pedidos.map(p=>`
+ <tr>
+ <td>${seguro(p.cliente)}<br><small>${seguro(p.telefono)}</small></td>
+ <td>${seguro(p.fecha)}</td>
+ <td>${seguro(p.detalle)}</td>
+ <td>${dinero(p.total-p.anticipo)}</td>
+ <td>${seguro(p.estado)}</td>
+ <td>
+ <button class="pequeno" data-accion="estado" data-id="${seguro(p.id)}">Cambiar estado</button>
+ <button class="rojo pequeno" data-accion="eliminar" data-id="${seguro(p.id)}">Eliminar</button>
+ </td></tr>`).join('')||'<tr><td colspan="6">Sin pedidos.</td></tr>';
+
+ const filas=ventas.slice().reverse();
+ $('historial').innerHTML=filas.map(v=>`
+ <tr>
+ <td>${fechaBonita(v.fecha)}</td>
+ <td>${seguro(v.cliente)}</td>
+ <td>${v.productos.map(p=>seguro(p.nombre)+' x'+p.cantidad).join(', ')}</td>
+ <td>${seguro(v.pago)}</td>
+ <td>${dinero(v.total)}</td>
+ </tr>`).join('')||'<tr><td colspan="5">Sin ventas.</td></tr>';
+
+ $('ultimasVentas').innerHTML=filas.slice(0,5).map(v=>`
+ <tr><td>${fechaBonita(v.fecha)}</td>
+ <td>${seguro(v.cliente)}</td><td>${dinero(v.total)}</td></tr>
+ `).join('')||'<tr><td colspan="3">Sin ventas.</td></tr>';
+
+ actualizarReportes();
+ dibujarCarrito();
+}
+
+// INICIAR
+actualizarTodo();
+
+
+// ======================================================
+// INICIO DE SESIÓN, RESPALDO DE DATOS Y SALIDA
+// ======================================================
+// Estas credenciales son iguales en todos los teléfonos donde se instale
+// esta misma versión del archivo. No son seguridad de servidor.
+const CUENTA_TAMALIX = {
+ usuario: 'admin',
+ contrasena: 'Tamalix2026',
+ recuperacion: 'TAMALIX-RECUPERAR-2026'
+};
+
+let respaldoSesion = null;
+
+function tomarInstantanea(){
+ return {
+  productos: JSON.parse(JSON.stringify(productos)),
+  ventas: JSON.parse(JSON.stringify(ventas)),
+  pedidos: JSON.parse(JSON.stringify(pedidos))
+ };
+}
+
+function iniciarSesion(){
+ const usuario = $('usuarioLogin').value.trim();
+ const contrasena = $('contrasenaLogin').value;
+ if(usuario === CUENTA_TAMALIX.usuario && contrasena === CUENTA_TAMALIX.contrasena){
+  respaldoSesion = tomarInstantanea();
+  $('mensajeLogin').textContent = '';
+  $('pantallaLogin').hidden = true;
+  $('app').style.display = 'block';
+  actualizarTodo();
+ }else{
+  $('mensajeLogin').textContent = 'Usuario o contraseña incorrectos. Inténtalo de nuevo.';
+  $('contrasenaLogin').value = '';
+  $('contrasenaLogin').focus();
+ }
+}
+
+$('formLogin').addEventListener('submit', function(e){
+ e.preventDefault();
+ iniciarSesion();
+});
+
+$('btnOlvide').addEventListener('click', function(){
+ const codigo = prompt('Escribe el código de recuperación de Tamalix:');
+ if(codigo === null) return;
+ if(codigo.trim() === CUENTA_TAMALIX.recuperacion){
+  alert('Acceso recuperado. Tus credenciales son:\\nUsuario: admin\\nContraseña: Tamalix2026');
+ }else{
+  alert('El código de recuperación es incorrecto.');
+ }
+});
+
+function crearRespaldo(){
+ guardarDatos();
+ const datos = {
+  aplicacion: 'Tamalix',
+  version: 1,
+  fechaRespaldo: new Date().toISOString(),
+  productos: productos,
+  ventas: ventas,
+  pedidos: pedidos
+ };
+ const archivo = new Blob([JSON.stringify(datos, null, 2)], {type:'application/json'});
+ const url = URL.createObjectURL(archivo);
+ const enlace = document.createElement('a');
+ enlace.href = url;
+ enlace.download = 'respaldo-tamalix-' + new Date().toISOString().slice(0,10) + '.json';
+ document.body.appendChild(enlace);
+ enlace.click();
+ enlace.remove();
+ URL.revokeObjectURL(url);
+ alert('Respaldo creado. Guarda el archivo JSON en un lugar seguro.');
+}
+
+$('btnRespaldo').addEventListener('click', crearRespaldo);
+
+$('btnRestaurar').addEventListener('click', function(){
+ $('archivoRespaldo').click();
+});
+
+$('archivoRespaldo').addEventListener('change', function(e){
+ const archivo = e.target.files && e.target.files[0];
+ if(!archivo) return;
+ const lector = new FileReader();
+ lector.onload = function(){
+  try{
+   const datos = JSON.parse(lector.result);
+   if(!datos || !Array.isArray(datos.productos) ||
+      !Array.isArray(datos.ventas) || !Array.isArray(datos.pedidos)){
+    throw new Error('Estructura incorrecta');
+   }
+   if(!confirm('Restaurar este respaldo reemplazará los datos actuales. ¿Deseas continuar?')) return;
+   productos = datos.productos;
+   ventas = datos.ventas;
+   pedidos = datos.pedidos;
+   guardarDatos();
+   actualizarTodo();
+   alert('Respaldo restaurado correctamente.');
+  }catch(error){
+   alert('No se pudo restaurar. El archivo no es un respaldo válido de Tamalix.');
+  }finally{
+   $('archivoRespaldo').value = '';
+  }
+ };
+ lector.onerror = function(){
+  alert('No se pudo leer el archivo seleccionado.');
+  $('archivoRespaldo').value = '';
+ };
+ lector.readAsText(archivo);
+});
+
+$('btnSalirSistema').addEventListener('click', function(){
+ $('modalSalida').hidden = false;
+});
+
+$('btnCancelarSalida').addEventListener('click', function(){
+ $('modalSalida').hidden = true;
+});
+
+function cerrarSesion(){
+ $('modalSalida').hidden = true;
+ $('app').style.display = 'none';
+ $('pantallaLogin').hidden = false;
+ $('formLogin').reset();
+ $('mensajeLogin').textContent = '';
+}
+
+$('btnGuardarSalir').addEventListener('click', function(){
+ guardarDatos();
+ respaldoSesion = tomarInstantanea();
+ cerrarSesion();
+});
+
+$('btnSalirSinGuardar').addEventListener('click', function(){
+ if(respaldoSesion){
+  productos = JSON.parse(JSON.stringify(respaldoSesion.productos));
+  ventas = JSON.parse(JSON.stringify(respaldoSesion.ventas));
+  pedidos = JSON.parse(JSON.stringify(respaldoSesion.pedidos));
+  guardarDatos();
+  actualizarTodo();
+ }
+ cerrarSesion();
+});
+
+</script>
+<script>
+// ACTIVAR FUNCIONAMIENTO SIN INTERNET
+if ('serviceWorker' in navigator) {
+ window.addEventListener('load', function() {
+  navigator.serviceWorker.register('./sw.js')
+   .then(function() {
+    console.log('Tamalix está listo para funcionar sin internet.');
+   })
+   .catch(function(error) {
+    console.error('Error al activar modo offline:', error);
+   });
+ });
+}
+</script> 
+</body>
+</html>
